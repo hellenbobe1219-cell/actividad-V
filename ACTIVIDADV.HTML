@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio de Sesión - Actividad 5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .caja {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        #mensaje {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            display: block !important;
+        }
+
+        .cargando {
+            background: #e8eaf6;
+            color: #667eea;
+            display: block !important;
+        }
+
+        .bienvenida h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .bienvenida p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- PANTALLA DE LOGIN -->
+    <div id="pantalla-login" class="caja">
+        <h2>Inicio de Sesión</h2>
+        <div class="campo">
+            <label>Usuario:</label>
+            <input type="text" id="usuario">
+        </div>
+        <div class="campo">
+            <label>Contraseña:</label>
+            <input type="password" id="contrasena">
+        </div>
+        <button id="boton-enviar">Enviar</button>
+        <div id="mensaje"></div>
+    </div>
+
+    <!-- PANTALLA DE BIENVENIDA -->
+    <div id="pantalla-bienvenida" class="caja bienvenida oculto">
+        <h1>¡Bienvenida! ✅</h1>
+        <p>Has iniciado sesión correctamente.</p>
+        <button onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // DATOS DE LA SUPABASE DEL PROFESOR
+        const SUPABASE_URL = "https://hypxybgvxvpwfqflijty.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_x6A2XiGzM9F2Qlk9xwBUvA_UK3HoJJz";
+
+        // Inicializar conexión
+        const { createClient } = supabase;
+        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Elementos
+        const boton = document.getElementById('boton-enviar');
+        const mensaje = document.getElementById('mensaje');
+
+        // Evento del botón
+        boton.addEventListener('click', verificar);
+
+        async function verificar() {
+            const usuario = document.getElementById('usuario').value.trim();
+            const contrasena = document.getElementById('contrasena').value;
+
+            // Mostrar que está trabajando
+            mensaje.className = 'cargando';
+            mensaje.textContent = 'Verificando...';
+            mensaje.style.display = 'block';
+            boton.disabled = true;
+
+            try {
+                // Buscar en la base de datos
+                const { data, error } = await supabase
+                    .from('usuarios')
+                    .select('*')
+                    .eq('usuario', usuario)
+                    .eq('contrasena', contrasena)
+                    .single();
+
+                if (error) {
+                    mensaje.textContent = "Usuario inválido";
+                    mensaje.className = 'error';
+                } else if (data) {
+                    // Correcto - mostrar bienvenida
+                    mensaje.style.display = 'none';
+                    document.getElementById('pantalla-login').classList.add('oculto');
+                    document.getElementById('pantalla-bienvenida').classList.remove('oculto');
+                }
+            } catch (err) {
+                mensaje.textContent = "Error: " + err.message;
+                mensaje.className = 'error';
+            }
+
+            boton.disabled = false;
+        }
+
+        function cerrarSesion() {
+            document.getElementById('pantalla-bienvenida').classList.add('oculto');
+            document.getElementById('pantalla-login').classList.remove('oculto');
+            document.getElementById('usuario').value = '';
+            document.getElementById('contrasena').value = '';
+            mensaje.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

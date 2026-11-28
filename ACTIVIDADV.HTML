@@ -110,14 +110,14 @@
     <div id="pantalla-login" class="caja">
         <h2>Inicio de Sesión</h2>
         <div class="campo">
-            <label>Usuario:</label>
+            <label for="usuario">Usuario:</label>
             <input type="text" id="usuario">
         </div>
         <div class="campo">
-            <label>Contraseña:</label>
+            <label for="contrasena">Contraseña:</label>
             <input type="password" id="contrasena">
         </div>
-        <button id="boton-enviar">Enviar</button>
+        <button id="boton-enviar" type="button">Enviar</button>
         <div id="mensaje"></div>
     </div>
 
@@ -125,7 +125,7 @@
     <div id="pantalla-bienvenida" class="caja bienvenida oculto">
         <h1>¡Bienvenida! ✅</h1>
         <p>Has iniciado sesión correctamente.</p>
-        <button onclick="cerrarSesion()">Cerrar sesión</button>
+        <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -134,9 +134,8 @@
         const SUPABASE_URL = "https://hypxybgvxvpwfqflijty.supabase.co";
         const SUPABASE_KEY = "sb_publishable_x6A2XiGzM9F2Qlk9xwBUvA_UK3HoJJz";
 
-        // Inicializar conexión
-        const { createClient } = supabase;
-        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+        // Renombrar el cliente evita colisión con la variable global `supabase` del CDN
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         // Elementos
         const boton = document.getElementById('boton-enviar');
@@ -149,15 +148,19 @@
             const usuario = document.getElementById('usuario').value.trim();
             const contrasena = document.getElementById('contrasena').value;
 
+            if (!usuario || !contrasena) {
+                mensaje.textContent = "Completa usuario y contraseña";
+                mensaje.className = 'error';
+                return;
+            }
+
             // Mostrar que está trabajando
             mensaje.className = 'cargando';
             mensaje.textContent = 'Verificando...';
-            mensaje.style.display = 'block';
             boton.disabled = true;
 
             try {
-                // Buscar en la base de datos
-                const { data, error } = await supabase
+                const { data, error } = await supabaseClient
                     .from('usuarios')
                     .select('*')
                     .eq('usuario', usuario)
@@ -168,7 +171,6 @@
                     mensaje.textContent = "Usuario inválido";
                     mensaje.className = 'error';
                 } else if (data) {
-                    // Correcto - mostrar bienvenida
                     mensaje.style.display = 'none';
                     document.getElementById('pantalla-login').classList.add('oculto');
                     document.getElementById('pantalla-bienvenida').classList.remove('oculto');
@@ -186,6 +188,7 @@
             document.getElementById('pantalla-login').classList.remove('oculto');
             document.getElementById('usuario').value = '';
             document.getElementById('contrasena').value = '';
+            mensaje.className = '';
             mensaje.style.display = 'none';
         }
     </script>

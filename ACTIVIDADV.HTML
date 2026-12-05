@@ -130,18 +130,14 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // DATOS DE LA SUPABASE DEL PROFESOR
         const SUPABASE_URL = "https://hypxybgvxvpwfqflijty.supabase.co";
         const SUPABASE_KEY = "sb_publishable_x6A2XiGzM9F2Qlk9xwBUvA_UK3HoJJz";
 
-        // Renombrar el cliente evita colisión con la variable global `supabase` del CDN
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Elementos
         const boton = document.getElementById('boton-enviar');
         const mensaje = document.getElementById('mensaje');
 
-        // Evento del botón
         boton.addEventListener('click', verificar);
 
         async function verificar() {
@@ -154,7 +150,6 @@
                 return;
             }
 
-            // Mostrar que está trabajando
             mensaje.className = 'cargando';
             mensaje.textContent = 'Verificando...';
             boton.disabled = true;
